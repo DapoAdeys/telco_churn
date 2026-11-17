@@ -1,0 +1,22 @@
+# Data files (the folders stay, the files inside are ignored)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Environments and secrets
+.venv/
+venv/
+.env
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# System
+.DS_Store
+
+# Personal files, never committed
+notebooks/answers/
+notebooks/0.0-brief.md
+SETUP.md
