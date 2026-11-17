@@ -16,12 +16,26 @@ def missing_report(df):
     return out.sort_values("missing", ascending=False)
 
 
-def placeholder_report(df, values=("?", "", "na", "n/a", "null", "none", "-")):
-    """Text stand-ins for missing data (?, NA, -), counted per column."""
-    text = df.select_dtypes(include=["object", "string"])
-    found = {c: int(text[c].dropna().astype(str).str.strip().str.lower().isin(values).sum()) for c in text}
-    out = pd.Series(found, name="placeholders", dtype="int64")
-    return out[out > 0].sort_values(ascending=False).to_frame()
+def placeholder_report(df, values=("?", "", "na", "n/a", "null", "none", "-", "unknown")):
+    """Per column: NaN, text stand-ins, % of text that parses as a number, unique count; check = suspect."""
+    rows = []
+    for c in df.columns:
+        s = df[c].dropna()
+        text = not pd.api.types.is_numeric_dtype(s)
+        t = s.astype(str).str.strip()
+        stand = int(t.str.lower().isin(values).sum()) if text else 0
+        share = pd.to_numeric(t, errors="coerce").notna().mean() if text and len(t) else 1.0
+        nan = int(df[c].isna().sum())
+        rows.append({
+            "column": c,
+            "dtype": str(df[c].dtype),
+            "nan": nan,
+            "stand_ins": stand,
+            "pct_numeric": round(share * 100, 1),
+            "unique": int(df[c].nunique()),
+            "check": bool(nan or stand or 0 < share < 1),
+        })
+    return pd.DataFrame(rows).set_index("column").sort_values("check", ascending=False, kind="stable")
 
 
 def outlier_report(df, k=1.5):
