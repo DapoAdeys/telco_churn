@@ -27,3 +27,6 @@ customerID is not a feature
 SeniorCitizen is already 0/1 — everything else is Yes/No
 The classes are imbalanced (~73% / 27%)
 "No internet service" hides inside six columns
+
+Decisons
+- customer id is not a feature
