@@ -20,3 +20,5 @@ __pycache__/
 notebooks/answers/
 notebooks/0.0-brief.md
 SETUP.md
+.github/copilot-instructions.md
+apply_fixes.py
