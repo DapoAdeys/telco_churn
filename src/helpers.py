@@ -6,16 +6,6 @@ outlier_report      outliers per numeric column (IQR rule)
 """
 import pandas as pd
 
-
-def missing_report(df):
-    """Missing values per column, worst first."""
-    out = pd.DataFrame({
-        "missing": df.isna().sum(),
-        "percent": (df.isna().mean() * 100).round(1),
-    })
-    return out.sort_values("missing", ascending=False)
-
-
 def placeholder_report(df, values=("?", "", "na", "n/a", "null", "none", "-", "unknown")):
     """Per column: NaN, text stand-ins, % of text that parses as a number, unique count; check = suspect."""
     rows = []
@@ -36,7 +26,6 @@ def placeholder_report(df, values=("?", "", "na", "n/a", "null", "none", "-", "u
             "check": bool(nan or stand or 0 < share < 1),
         })
     return pd.DataFrame(rows).set_index("column").sort_values("check", ascending=False, kind="stable")
-
 
 def outlier_report(df, k=1.5):
     """Outliers per numeric column by the IQR rule: count, percent and fences."""

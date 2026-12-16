@@ -8,8 +8,8 @@
 - Source, size, target balance: Source: TODO (confirm the exact Kaggle dataset name). Size: TODO rows x columns (`df.shape`). Target balance: TODO (`df["Churn"].value_counts(normalize=True)`). Split: 80/20, stratified on `Churn`, `random_state=42`, done before any exploration so the test set stays untouched until final evaluation.
 - Cleaning decisions (from notebook 01):
   - Dropped `customerID`: a unique label with no predictive value.
-  - `TotalCharges` was stored as text because of 10 blank entries (invisible to `isna()`, found with the `placeholder_report` helper).
-  - All 10 blanks are customers with `tenure == 0` (new, not yet billed), checked in both directions. They were set to 0 rather than filled with the median, because the true value is "nothing billed yet".
+  - `TotalCharges` was stored as text because of 11 blank entries (invisible to `isna()`, found with the `placeholder_report` helper).
+  - All 11 blanks are customers with `tenure == 0` (new, not yet billed), checked in both directions. They were set to 0 rather than filled with the median, because the true value is "nothing billed yet".
   - `Churn` is kept in the saved files and separated into `y` at the start of notebook 02, to avoid target leakage.
 
 ## Baseline (notebook 02)

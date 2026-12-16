@@ -17,7 +17,7 @@ A scoring model that estimates the **probability that a telecom customer will le
 
 1. **Split first.** The data is split 80/20 (stratified on `Churn`, `random_state=42`) before any exploration, so the test set stays untouched until the final evaluation.
 2. **Explore and clean on the training set.** Hidden missing values are detected with a custom helper (`src/helpers.py`), because `isna()` alone does not see blank text.
-3. **Baseline model:** a `DummyClassifier`, then a scikit-learn pipeline (scaling and one-hot encoding, then logistic regression).
+3. **Baseline model:** a scikit-learn pipeline (scaling and one-hot encoding, then logistic regression).
 4. **Tuned model:** cross-validation and a grid search on the regularization strength.
 5. **Report:** comparison of both models and their limits in `reports/model_report.md`.
 
@@ -39,13 +39,28 @@ reports/           data dictionary and model report
 
 ## How to run
 
+1. Download the dataset from Kaggle (`blastchar/telco-customer-churn`) and save it as `data/raw/telco_customer_churn.csv`.
+2. Create the environment and install the packages.
+
+Windows (PowerShell):
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Then run the notebooks in order: `01_setup_repo_et_eda`, `02_baseline_model`, `03_finetuned_model`.
+macOS / Linux:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+3. Open the notebooks in VS Code or Jupyter and run each one top to bottom, in order: 01, 02, 03. Notebook 01 saves the cleaned files in `data/processed/`, which 02 and 03 need.
+
+Tested with Python TODO (run `python --version`).
 
 ## Status
 
