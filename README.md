@@ -1,86 +1,36 @@
-# telco_churn
+# Telco Customer Churn Prediction
 
-What this project is about (one or two sentences).
-# Telco Customer Churn: Scoring Model
+Predict which telecom customers will leave, so the company can offer them a retention deal before they go.
 
-A scoring model that estimates the **probability that a telecom customer will leave** (churn), so that retention efforts can focus on the customers most at risk.
+## Goal
+Catch as many churners as possible. A missed churner costs a customer, while a false alarm only costs a retention offer. The main metric is **recall on the churn class**, with precision tracked so false alarms stay reasonable.
 
 ## Data
-
-- **Source:** Telco Customer Churn dataset (IBM sample data, published on Kaggle as `blastchar/telco-customer-churn`).
-- **Size:** 7,043 customers, 21 columns (customer profile, services subscribed, contract and billing information).
-- **Target:** `Churn` (Yes/No).
-- The raw data file is **not included** in this repository. Download it from Kaggle and place it in `data/raw/`.
-- A data dictionary is in `reports/`. Column descriptions come from third-party documentation of the dataset and are not an official IBM dictionary.
+- 7,043 customers (5,634 train / 1,409 test), 20 columns after removing the customer ID.
+- About 26% of customers churn (imbalanced target).
 
 ## Approach
+1. **Setup, EDA and cleaning:** hidden placeholders in `TotalCharges`, type fixes, train/test split.
+2. **Baseline:** logistic regression, random forest, gradient boosting and XGBoost, compared with 5-fold cross-validation.
+3. **Fine-tuning:** class weighting, threshold analysis, final model saved as a pipeline.
 
-1. **Split first.** The data is split 80/20 (stratified on `Churn`, `random_state=42`) before any exploration, so the test set stays untouched until the final evaluation.
-2. **Explore and clean on the training set.** Hidden missing values are detected with a custom helper (`src/helpers.py`), because `isna()` alone does not see blank text.
-3. **Baseline model:** a scikit-learn pipeline (scaling and one-hot encoding, then logistic regression).
-4. **Tuned model:** cross-validation and a grid search on the regularization strength.
-5. **Report:** comparison of both models and their limits in `reports/model_report.md`.
+## Results so far (cross-validation on the training set)
+| Model | Recall (before to after class weights) | Precision (before to after) |
+|---|---|---|
+| Logistic regression | 0.55 to 0.80 | 0.66 to 0.52 |
+| XGBoost | 0.52 to 0.65 | 0.60 to 0.54 |
+| Random forest | 0.49 to 0.64 | 0.64 to 0.57 |
 
-### Key data decisions
+Class weights trade precision for recall. Final test-set results will be added after the last step.
 
-- `customerID` is dropped: a unique label with no predictive value.
-- `TotalCharges` is stored as text because of blank values. All blank rows are new customers (`tenure == 0`) who have not been billed yet, so they are set to 0. This was checked in both directions: every blank is a new customer, and every new customer is blank.
-
-## Project structure
-
-```
-data/raw/          original data, never edited by hand (not tracked)
-data/processed/    cleaned train and test sets (not tracked)
-notebooks/         01 setup, EDA and cleaning; 02 baseline model; 03 finetuned model
-src/               reusable code: helpers, data preparation, training, inference, metrics
-models/            saved models
-reports/           data dictionary and model report
-```
-
-## How to run
-
-1. Download the dataset from Kaggle (`blastchar/telco-customer-churn`) and save it as `data/raw/telco_customer_churn.csv`.
-2. Create the environment and install the packages.
-
-Windows (PowerShell):
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-macOS / Linux:
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-3. Open the notebooks in VS Code or Jupyter and run each one top to bottom, in order: 01, 02, 03. Notebook 01 saves the cleaned files in `data/processed/`, which 02 and 03 need.
-
-Tested with Python TODO (run `python --version`).
+## Repository structure
+- `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning
+- `src/`: reusable code (`data_prep`, `features`, `train`, `metrics`, `infer`)
+- `pyproject.toml`: install with `pip install -e .`
 
 ## Status
-
 | Step | Status |
 |---|---|
 | 01 Setup, EDA and cleaning | Done |
-| 02 Baseline model | In progress |
-| 03 Finetuned model | To do |
-
-## Results
-
-To be added once the models are evaluated.
-
-## Author
-
-Dapo
-
-## Structure
-- data/raw: original data, never edited by hand
-- data/processed: cleaned data created from raw
-- notebooks: Jupyter notebooks
-- src: reusable code imported by the notebooks
-- reports/figures: saved charts
+| 02 Baseline model | Done |
+| 03 Finetuned model | In progress |
