@@ -3,11 +3,14 @@ import pandas as pd
 
 def load_raw(path):
     """Read the raw CSV from data/raw."""
-    raise NotImplementedError
+    return pd.read_csv(path)
 
 def clean(df):
     """Apply the cleaning decisions from the EDA notebook and return a new DataFrame."""
-    raise NotImplementedError
+    df = df.drop(columns=["customerID"], errors="ignore")
+    df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
+    df.loc[df["tenure"] == 0, "TotalCharges"] = 0.0
+    return df
 
 def load_data(data_dir="../data/processed"):
     """Load the saved 80/20 split and return train and test."""

@@ -1,9 +1,12 @@
 """Load a saved model and predict on new rows."""
 
+import joblib
+
 def load_model(path):
     """Load a .joblib model from models/."""
-    raise NotImplementedError
+    return joblib.load(path)
+
 
 def predict(model, df):
-    """Return predictions for a DataFrame with the training columns."""
-    raise NotImplementedError
+    """Return churn probabilities (0 to 1) for a DataFrame with the training columns."""
+    return model.predict_proba(df)[:, 1]

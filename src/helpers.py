@@ -41,3 +41,4 @@ def outlier_report(df, k=1.5):
         "high": high.round(2),
     })
     return out.sort_values("outliers", ascending=False)
+
