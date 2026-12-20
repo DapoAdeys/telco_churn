@@ -1,14 +1,12 @@
 """Evaluation metrics shared by the baseline and finetuned notebooks."""
-from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from pathlib import Path
+import matplotlib.pyplot as plt
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import cross_val_predict
 from sklearn.pipeline import Pipeline
-
-from src.features import build_preprocessor
 
 def report(y_true, y_pred):
     """Return the metrics chosen for this problem."""
@@ -66,3 +64,10 @@ def ranking_scores(models, preprocessor, X, y, cv=5):
                          "roc_auc": roc_auc_score(y, proba)})
     table = pd.DataFrame(rows).pivot(index="model", columns="version", values=["pr_auc", "roc_auc"])
     return table.sort_index(axis=1, ascending=[True, False]).round(3)
+
+def churners_found(estimator, X, y):
+    """Share of all churners found when flagging as many customers as there are churners."""
+    proba = pd.Series(estimator.predict_proba(X)[:, 1], index=y.index)
+    n_flagged = int(y.mean() * len(y))          # as many customers as there are churners
+    flagged = proba.nlargest(n_flagged).index   # the riskiest ones
+    return y.loc[flagged].sum() / y.sum()

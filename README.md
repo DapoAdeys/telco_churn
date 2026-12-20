@@ -3,7 +3,7 @@
 Predict which telecom customers will leave, so the company can offer them a retention deal before they go.
 
 ## Goal
-Catch as many churners as possible. A missed churner costs a customer, while a false alarm only costs a retention offer. The main metric is **recall on the churn class**, with precision tracked so false alarms stay reasonable.
+Catch as many churners as possible. A missed churner costs a customer, while a false alarm only costs a retention offer. The main metric is **recall on the churn class**, with precision tracked so false alarms stay reasonable. Models are compared on PR-AUC (how well they rank customers by risk).
 
 ## Data
 - 7,043 customers (5,634 train / 1,409 test), 20 columns after removing the customer ID.
@@ -11,41 +11,41 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 
 ## Approach
 1. **Setup, EDA and cleaning:** hidden placeholders in `TotalCharges`, type fixes, train/test split.
-2. **Baseline:** logistic regression, random forest, gradient boosting and XGBoost, compared with 5-fold cross-validation.
-3. **Fine-tuning:** class weighting, threshold analysis, final model saved as a pipeline.
+2. **Baseline:** logistic regression, random forest, gradient boosting and XGBoost, compared with 5-fold cross-validation (CV).
+3. **Fine-tuning:** class weights, feature experiments, hyperparameter tuning for all four models, repeated-CV comparison.
+4. **Final model:** gradient boosting, threshold chosen on CV, evaluated once on the test set.
 
-## Experiments log (PR-AUC, 5-fold CV on train)
+## What we tried (PR-AUC, CV on train)
 | Experiment | PR-AUC | Verdict |
 |---|---|---|
-| Reference (19 columns, logreg) | 0.6589 | baseline |
-| H1: drop gender, PhoneService, MultipleLines | 0.6463 | hurt, rejected |
-| H2: service counts | 0.6563 | no gain |
-| H3: new + month-to-month flag | 0.6617 | within noise |
-| PCA (95% variance) | 0.6536 | no gain, rejected |
-| Tuned logreg (C=1, the default) | 0.6617 | default is already best |
-| Tuned gradient boosting | 0.6714 | within noise, not adopted |
+| Reference (19 columns, logistic regression) | 0.659 | baseline |
+| Class weights (all models) | unchanged | recall up, precision down: same effect as lowering the threshold |
+| H1: drop gender, PhoneService, MultipleLines | 0.646 | hurt, rejected |
+| H2: service counts | 0.656 | no gain |
+| H3: new + month-to-month flag | 0.662 | within noise |
+| PCA (95% variance) | 0.654 | no gain, rejected |
+| Tuned gradient boosting | 0.672 | best of the four |
+| Tuned random forest / XGBoost | 0.668 / 0.665 | about +0.05 vs defaults |
+| Tuned logistic regression | 0.662 | default (C=1) already best |
 
-## Results so far (cross-validation on the training set)
-| Model | Recall (before to after class weights) | Precision (before to after) |
-|---|---|---|
-| Logistic regression | 0.55 to 0.80 | 0.66 to 0.52 |
-| XGBoost | 0.52 to 0.65 | 0.60 to 0.54 |
-| Random forest | 0.49 to 0.64 | 0.64 to 0.57 |
+## Model choice: gradient boosting
+- After tuning, all four models score within 0.01 PR-AUC. Gradient boosting was at or near the top in every comparison.
+- Its edge over logistic regression is small (about +0.7 points of churners found) and not statistically proven. We chose it because, with a large customer base, a small consistent edge is worth money. Logistic regression is the simple fallback.
+- The model is unweighted and the decision threshold is set explicitly: **0.30**, chosen on training CV (about 75% recall with precision near 50%) and confirmed on the test set.
 
-Class weights trade precision for recall. Final test-set results will be added after the last step.
-## Model choice: logistic regression
-Logistic regression is the final model, for these reasons:
-- **Ranking quality matches the best model.** In repeated cross-validation (15 splits), PR-AUC was 0.661 for logistic regression and 0.668 for gradient boosting, a tie within noise. XGBoost (0.627) and random forest (0.612) were consistently lower.
-- **Extra effort gave no gain.** Class weights, dropping or grouping columns, PCA and hyperparameter tuning did not improve results in a meaningful way.
-- **It is simple and explainable.** The coefficients show which features push a customer toward churn, and the model is fast to train and easy to maintain.
-- **Class imbalance is handled at decision time.** The cut-off (or the share of customers to contact) is a business choice, not baked into the model.
+## Results (test set: 1,409 customers, 374 churners)
+- **PR-AUC 0.66, ROC-AUC 0.85** (random guessing: 0.27 and 0.50). Close to the CV scores, so no overfitting.
+- **At threshold 0.30:** recall **0.74** (278 of 374 churners caught), precision **0.53**, 244 false alarms.
+- **Targeting:** the riskiest 10% of customers hold 29% of all churners, the riskiest 20% hold 51%.
+- With only 374 churners, test figures carry about ±4 to 5 points of uncertainty.
 
-### Test-set results (final check, threshold 0.5)
-PR-AUC: __ | ROC-AUC: __ | Churn recall: __ | Churn precision: __
+![Gain curve](reports/figures/gain_curve.png)
 
 ## Repository structure
-- `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning
+- `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning and evaluation
 - `src/`: reusable code (`data_prep`, `features`, `train`, `metrics`, `infer`)
+- `models/`: saved final pipeline (`churn_pipeline.joblib`)
+- `reports/figures/`: plots
 - `pyproject.toml`: install with `pip install -e .`
 
 ## Status
@@ -53,4 +53,4 @@ PR-AUC: __ | ROC-AUC: __ | Churn recall: __ | Churn precision: __
 |---|---|
 | 01 Setup, EDA and cleaning | Done |
 | 02 Baseline model | Done |
-| 03 Finetuned model | In progress |
+| 03 Fine-tuning and evaluation | Done |
