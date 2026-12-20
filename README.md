@@ -24,9 +24,9 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 | H2: service counts | 0.656 | no gain |
 | H3: new + month-to-month flag | 0.662 | within noise |
 | PCA (95% variance) | 0.654 | no gain, rejected |
-| Tuned gradient boosting | 0.672 | best of the four |
+| Tuned gradient boosting | 0.672 | highest of the four |
 | Tuned random forest / XGBoost | 0.668 / 0.665 | about +0.05 vs defaults |
-| Tuned logistic regression | 0.662 | default (C=1) already best |
+| Tuned logistic regression | 0.662 | tuning kept the default settings (C=1) |
 
 ## Model choice: gradient boosting
 - After tuning, all four models score within 0.01 PR-AUC. Gradient boosting was at or near the top in every comparison.
