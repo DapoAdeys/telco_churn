@@ -41,6 +41,9 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 - Notebook 03 has the interactive gain curve and a scored customer list.
 <img src="reports/figures/gain_curve.png" width="550" alt="Gain curve">
 
+## What drives churn
+![SHAP summary](reports/figures/shap_summary.png)
+
 ## Business value (illustrative simulation)
 Assumptions: a $1,000 budget at $5 per contact (200 customers), and a 3-month horizon.
 - Calling the 200 riskiest customers reaches **145 churners**, versus about 53 for 200 random customers: 2.7× more.
@@ -49,8 +52,6 @@ Assumptions: a $1,000 budget at $5 per contact (200 customers), and a 3-month ho
 
 <img src="reports/figures/budget_gain.png" width="600" alt="Budget simulation: model vs random">
 
-## What drives churn
-![SHAP summary](reports/figures/shap_summary.png)
 ## Repository structure
 
 - `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning and evaluation
