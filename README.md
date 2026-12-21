@@ -34,12 +34,14 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 - The model is unweighted and the decision threshold is set explicitly: **0.30**, chosen on training CV (about 75% recall with precision near 50%) and confirmed on the test set.
 
 ## Results (test set: 1,409 customers, 374 churners)
-- **PR-AUC 0.66, ROC-AUC 0.85** (random guessing: 0.27 and 0.50). Close to the CV scores, so no overfitting.
-- **At threshold 0.30:** recall **0.74** (278 of 374 churners caught), precision **0.53**, 244 false alarms.
-- **Targeting:** the riskiest 10% of customers hold 29% of all churners, the riskiest 20% hold 51%.
-- With only 374 churners, test figures carry about ±4 to 5 points of uncertainty.
+- **PR-AUC 0.66, ROC-AUC 0.85** (random: 0.27 and 0.50), in line with the CV scores, so no sign of overfitting.
+- **Threshold 0.30:** catches 278 of 374 churners (recall 0.74), precision 0.53, 244 false alarms. It was chosen on training data (CV); in practice the best value depends on contact cost versus the value of a saved customer.
+- **Targeting:** the riskiest 10% of customers (141) hold 29% of all churners, with a 77% churn rate (2.9× the average). The riskiest 20% hold 51%.
+- **Caveats:** with 374 churners, test figures carry about ±4 to 5 points of uncertainty. Scores rank customers by risk; they are not calibrated probabilities.
+- Notebook 03 has the interactive gain curve and a scored customer list.
 
 ![Gain curve](reports/figures/gain_curve.png)
+Interactive version: notebook 03.
 
 ## Repository structure
 - `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning and evaluation
