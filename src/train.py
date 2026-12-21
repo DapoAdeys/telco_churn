@@ -65,13 +65,14 @@ PARAM_GRIDS = {
 
 def tune_models(models, preprocessor, X, y, n_iter=20, cv=5):
     """Tune each model with the same random search (scored by PR-AUC); return a results table."""
-    rows = []
+    rows, best = [], {}
     for name, clf in models.items():
         pipe = Pipeline([("preprocessor", preprocessor), ("classifier", clf)])
         search = RandomizedSearchCV(pipe, PARAM_GRIDS[name], n_iter=n_iter,
                                     scoring="average_precision", cv=cv,
                                     random_state=42, n_jobs=-1)
         search.fit(X, y)
+        best[name] = search.best_estimator_
         rows.append({"model": name, "pr_auc_cv": round(search.best_score_, 4),
                      "best_params": search.best_params_})
-    return pd.DataFrame(rows).sort_values("pr_auc_cv", ascending=False)
+    return pd.DataFrame(rows).sort_values("pr_auc_cv", ascending=False), best

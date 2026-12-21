@@ -2,11 +2,14 @@
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 from pathlib import Path
 import matplotlib.pyplot as plt
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import cross_val_predict
 from sklearn.pipeline import Pipeline
+from sklearn.metrics import (average_precision_score, roc_auc_score, classification_report,
+                             confusion_matrix, f1_score, precision_score, recall_score)
 
 def report(y_true, y_pred):
     """Return the metrics chosen for this problem."""
@@ -37,20 +40,19 @@ def lift_table(y_true, proba, n_groups=10):
     return tbl
 
 def plot_gain_curve(tbl, save_path=None):
-    """Plot % of churners found vs % of customers contacted; optionally save the PNG."""
-    n = len(tbl)
-    x = [0] + [100 * i / n for i in range(1, n + 1)]
-    y = [0] + [100 * v for v in tbl.cum_gain]
-    plt.plot(x, y, marker="o", label="model")
-    plt.plot([0, 100], [0, 100], "--", label="random")
-    plt.xlabel("% of customers contacted (highest risk first)")
-    plt.ylabel("% of churners captured")
-    plt.legend()
-    plt.grid(alpha=0.3)
+    """Interactive gain curve: hover to see % of customers contacted and churners found."""
+    x = [0] + list(tbl["customers"].cumsum() / tbl["customers"].sum() * 100)
+    y = [0] + list(tbl["cum_gain"] * 100)
+    found = [0] + list(tbl["churners"].cumsum())
+    fig = go.Figure()
+    fig.add_scatter(x=x, y=y, mode="lines+markers", name="model", customdata=found,
+                    hovertemplate="Contacted: %{x:.0f}%<br>Churners found: %{y:.1f}% (%{customdata})")
+    fig.add_scatter(x=[0, 100], y=[0, 100], mode="lines", name="random", line=dict(dash="dash"), hoverinfo="skip")
+    fig.update_layout(title="Gain curve", xaxis_title="% of customers contacted (riskiest first)",
+                      yaxis_title="% of churners found", width=600, height=400)
     if save_path:
-        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
-        plt.savefig(save_path, dpi=150, bbox_inches="tight")
-    plt.show()
+        fig.write_image(save_path)
+    return fig
 
 def ranking_scores(models, preprocessor, X, y, cv=5):
     """Cross-validated PR-AUC and ROC-AUC per model, unweighted (before) vs class-weighted (after)."""
@@ -71,3 +73,14 @@ def churners_found(estimator, X, y):
     n_flagged = int(y.mean() * len(y))          # as many customers as there are churners
     flagged = proba.nlargest(n_flagged).index   # the riskiest ones
     return y.loc[flagged].sum() / y.sum()
+
+def threshold_table(y_true, proba, thresholds):
+    """Recall, precision, F1, missed churners (FN) and false alarms (FP) at each threshold."""
+    rows = []
+    for t in thresholds:
+        pred = (proba >= t).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_true, pred).ravel()
+        rows.append({"threshold": t, "recall": recall_score(y_true, pred),
+                     "precision": precision_score(y_true, pred), "f1": f1_score(y_true, pred),
+                     "missed churners (FN)": fn, "false alarms (FP)": fp})
+    return pd.DataFrame(rows).set_index("threshold").round(3)
