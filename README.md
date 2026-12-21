@@ -39,11 +39,19 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 - **Targeting:** the riskiest 10% of customers (141) hold 29% of all churners, with a 77% churn rate (2.9× the average). The riskiest 20% hold 51%.
 - **Caveats:** with 374 churners, test figures carry about ±4 to 5 points of uncertainty. Scores rank customers by risk; they are not calibrated probabilities.
 - Notebook 03 has the interactive gain curve and a scored customer list.
-
 ![Gain curve](reports/figures/gain_curve.png)
 Interactive version: notebook 03.
 
+## Business value (illustrative simulation)
+Assumptions: a $1,000 budget at $5 per contact (200 customers), and a 3-month horizon.
+- Calling the 200 riskiest customers reaches **145 churners**, versus about 53 for 200 random customers: 2.7× more.
+- The revenue those churners would take away over 3 months: **$33,842** versus $11,589 at random.
+- "Reached" is not "saved": the figures show the opportunity, and the budget, call cost and horizon are assumptions.
+
+## What drives churn
+![SHAP summary](reports/figures/shap_summary.png)
 ## Repository structure
+
 - `notebooks/`: 01 EDA and cleaning, 02 baseline, 03 fine-tuning and evaluation
 - `src/`: reusable code (`data_prep`, `features`, `train`, `metrics`, `infer`)
 - `models/`: saved final pipeline (`churn_pipeline.joblib`)
