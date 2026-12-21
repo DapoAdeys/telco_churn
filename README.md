@@ -15,18 +15,17 @@ Catch as many churners as possible. A missed churner costs a customer, while a f
 3. **Fine-tuning:** class weights, feature experiments, hyperparameter tuning for all four models, repeated-CV comparison.
 4. **Final model:** gradient boosting, threshold chosen on CV, evaluated once on the test set.
 
-## What we tried (PR-AUC, CV on train)
-| Experiment | PR-AUC | Verdict |
+| Experiment | PR-AUC (CV) | Finding |
 |---|---|---|
-| Reference (19 columns, logistic regression) | 0.659 | baseline |
-| Class weights (all models) | unchanged | recall up, precision down: same effect as lowering the threshold |
-| H1: drop gender, PhoneService, MultipleLines | 0.646 | rejected |
-| H2: service counts | 0.656 | no gain |
-| H3: new + month-to-month flag | 0.662 | within noise |
-| PCA (95% variance) | 0.654 | no gain, rejected |
-| Tuned gradient boosting | 0.672 | highest of the four |
-| Tuned random forest / XGBoost | 0.668 / 0.665 | about +0.05 vs defaults |
-| Tuned logistic regression | 0.662 | tuning kept the default settings (C=1) |
+| Baseline: logistic regression, 19 features | 0.659 | reference |
+| Drop 3 columns (gender, PhoneService, MultipleLines) | 0.646 | worse |
+| Add a service count (how many services a customer has) | 0.656 | no gain |
+| Add a flag: new customer on a month-to-month contract | 0.662 | within noise |
+| PCA (95% of variance) | 0.654 | no gain |
+| Class weights | unchanged | shifts precision and recall, not the ranking |
+| Tuning, 4 models | 0.662 to 0.672 | gradient boosting highest, within noise |
+
+Feature experiments were run during exploration; results are recorded here, the code is not kept.
 
 ## Model choice: gradient boosting
 - After tuning, all four models score within 0.01 PR-AUC. Gradient boosting was at or near the top in every comparison.
